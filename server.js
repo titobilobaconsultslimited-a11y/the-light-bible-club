@@ -675,9 +675,19 @@ const pages = [
   'activities.html',
   'admin.html',
   'contact.html',
+  'offline.html',
   'register.html',
   'stories.html'
 ];
+app.get('/manifest.webmanifest', (req, res) => {
+  res.type('application/manifest+json');
+  return res.sendFile(path.join(ROOT, 'manifest.webmanifest'));
+});
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.type('application/javascript');
+  return res.sendFile(path.join(ROOT, 'sw.js'));
+});
 app.get(['/', ...pages.map(page => `/${page}`)], (req, res, next) => {
   const requestedPage = req.path === '/' ? 'index.html' : path.basename(req.path);
   if (!pages.includes(requestedPage)) return next();

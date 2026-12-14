@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F1F5C"/>
+      <stop offset="55%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="44%" r="42%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#FBBF24" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="226" r="210" fill="url(#glow)"/>
+  <!-- Sun rays -->
+  <g stroke="#FBBF24" stroke-width="20" stroke-linecap="round">
+    <line x1="256" y1="68" x2="256" y2="104"/>
+    <line x1="256" y1="348" x2="256" y2="384"/>
+    <line x1="98" y1="226" x2="134" y2="226"/>
+    <line x1="378" y1="226" x2="414" y2="226"/>
+    <line x1="144" y1="114" x2="170" y2="140"/>
+    <line x1="342" y1="312" x2="368" y2="338"/>
+    <line x1="368" y1="114" x2="342" y2="140"/>
+    <line x1="170" y1="312" x2="144" y2="338"/>
+  </g>
+  <!-- Sun core -->
+  <circle cx="256" cy="226" r="88" fill="url(#sun)"/>
+  <!-- Open Bible at bottom -->
+  <path d="M126 324 C172 304, 218 308, 256 332 C294 308, 340 304, 386 324 L386 416 C340 398, 294 402, 256 426 C218 402, 172 398, 126 416 Z" fill="#FFFFFF"/>
+  <path d="M256 332 L256 426" stroke="#1E3A8A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M150 350 C180 340, 212 342, 236 355 M150 378 C180 368, 212 370, 236 383 M362 350 C332 340, 300 342, 276 355 M362 378 C332 368, 300 370, 276 383" stroke="#93C5FD" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>

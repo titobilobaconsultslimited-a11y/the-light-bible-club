@@ -431,3 +431,118 @@ async function initBirthdayBanner() {
 }
 
 window.addEventListener('load', initBirthdayBanner);
+
+/* --------- PWA Service Worker & Mobile Install Prompt --------- */
+(function initPWA() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => {
+        console.error('Service worker registration failed:', err);
+      });
+    });
+  }
+
+  const DISMISS_KEY = 'tlbc_pwa_install_dismissed_at';
+  const DISMISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function wasRecentlyDismissed() {
+    try {
+      const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      return ts > 0 && (Date.now() - ts) < DISMISS_TTL_MS;
+    } catch {
+      return false;
+    }
+  }
+
+  function rememberDismiss() {
+    try {
+      localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch {
+      // Ignore storage errors in private browsing
+    }
+  }
+
+  function showInstallBanner({ subtitle, actionLabel, onAction }) {
+    if (isStandalone() || wasRecentlyDismissed() || document.getElementById('pwaInstallBanner')) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'pwaInstallBanner';
+    banner.className = 'pwa-install-banner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Install app');
+
+    banner.innerHTML = `
+      <div class="pwa-install-icon">
+        <img src="/images/icon-192.png" alt="The Light Bible Club" />
+      </div>
+      <div class="pwa-install-copy">
+        <strong>Get The Light Bible Club App</strong>
+        <span>${subtitle}</span>
+      </div>
+      <div class="pwa-install-actions">
+        ${actionLabel ? `<button type="button" class="pwa-install-btn" id="pwaInstallAction">${actionLabel}</button>` : ''}
+        <button type="button" class="pwa-install-close" id="pwaInstallClose" aria-label="Dismiss install banner">✕</button>
+      </div>
+    `;
+
+    document.body.appendChild(banner);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => banner.classList.add('visible'));
+    });
+
+    const closeBanner = persist => {
+      if (persist) rememberDismiss();
+      banner.classList.remove('visible');
+      setTimeout(() => banner.remove(), 350);
+    };
+
+    const closeBtn = document.getElementById('pwaInstallClose');
+    if (closeBtn) closeBtn.addEventListener('click', () => closeBanner(true));
+
+    const actionBtn = document.getElementById('pwaInstallAction');
+    if (actionBtn && onAction) {
+      actionBtn.addEventListener('click', () => onAction(closeBanner));
+    }
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    showInstallBanner({
+      subtitle: 'Add to your home screen for quick access anytime.',
+      actionLabel: 'Install',
+      onAction: async closeBanner => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        closeBanner(choice.outcome !== 'accepted');
+      }
+    });
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    const banner = document.getElementById('pwaInstallBanner');
+    if (banner) banner.remove();
+  });
+
+  // iOS Safari has no beforeinstallprompt event; show a subtle guide on mobile iOS
+  const ua = window.navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isSafari = /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua);
+  if (isIOS && isSafari && !isStandalone()) {
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        showInstallBanner({
+          subtitle: 'Tap Share (↑) then "Add to Home Screen" to install.'
+        });
+      }, 1500);
+    });
+  }
+})();
